@@ -1,0 +1,295 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Social Media</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e3a8a);
+            color: white;
+            min-height: 100vh;
+            padding: 30px 15px;
+        }
+
+        .container {
+            max-width: 480px;
+            margin: auto;
+            text-align: center;
+        }
+
+        .profile {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: white;
+            color: #1e3a8a;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            margin: 20px auto;
+        }
+
+        h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            color: #cbd5e1;
+            margin-bottom: 30px;
+        }
+
+        .social-link {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: white;
+            color: #172554;
+            text-decoration: none;
+            padding: 17px 20px;
+            margin: 13px 0;
+            border-radius: 12px;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+
+        .social-link:hover {
+            transform: translateY(-3px);
+            background: #dbeafe;
+        }
+
+        .admin {
+            background: white;
+            color: #172554;
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 35px;
+            text-align: left;
+        }
+
+        .admin h3 {
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            margin: 7px 0;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+        }
+
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #2563eb;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .delete {
+            width: auto;
+            background: #dc2626;
+            padding: 6px 10px;
+            margin-left: 10px;
+        }
+
+        .manage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+            overflow-wrap: anywhere;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #cbd5e1;
+            font-size: 13px;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="profile">👤</div>
+
+    <h1>MY SOCIAL MEDIA</h1>
+
+    <p class="description">
+        Temukan semua akun media sosial saya di sini.
+    </p>
+
+    <div id="socialList"></div>
+
+    <div class="admin">
+        <h3>Tambah Link Sosial Media</h3>
+
+        <input
+            type="text"
+            id="nama"
+            placeholder="Nama akun (Instagram, TikTok, dll.)"
+        >
+
+        <input
+            type="url"
+            id="link"
+            placeholder="https://contoh.com/akun"
+        >
+
+        <button onclick="tambahLink()">
+            + Simpan Link
+        </button>
+
+        <h3>Kelola Link</h3>
+        <div id="manageList"></div>
+    </div>
+
+    <footer>
+        © 2026 My Social Media
+        <br>
+        Dibuat menggunakan GitHub Pages
+    </footer>
+
+</div>
+
+<script>
+    // Daftar link awal
+    const linkAwal = [
+        {
+            nama: "Instagram",
+            link: "https://www.instagram.com/"
+        },
+        {
+            nama: "Facebook",
+            link: "https://www.facebook.com/"
+        },
+        {
+            nama: "TikTok",
+            link: "https://www.tiktok.com/"
+        },
+        {
+            nama: "YouTube",
+            link: "https://www.youtube.com/"
+        }
+    ];
+
+    // Mengambil data dari penyimpanan browser
+    let sosial = JSON.parse(
+        localStorage.getItem("daftarSosmed")
+    ) || linkAwal;
+
+    // Menampilkan daftar link
+    function tampilkanLink() {
+        const daftar = document.getElementById("socialList");
+        const kelola = document.getElementById("manageList");
+
+        daftar.innerHTML = "";
+        kelola.innerHTML = "";
+
+        sosial.forEach((item, index) => {
+
+            daftar.innerHTML += `
+                <a class="social-link"
+                   href="${item.link}"
+                   target="_blank"
+                   rel="noopener noreferrer">
+                    <span>${aman(item.nama)}</span>
+                    <span>↗</span>
+                </a>
+            `;
+
+            kelola.innerHTML += `
+                <div class="manage-item">
+                    <span>${aman(item.nama)}</span>
+                    <button class="delete"
+                        onclick="hapusLink(${index})">
+                        Hapus
+                    </button>
+                </div>
+            `;
+        });
+    }
+
+    // Mengamankan teks nama akun
+    function aman(teks) {
+        const div = document.createElement("div");
+        div.textContent = teks;
+        return div.innerHTML;
+    }
+
+    // Menambahkan link
+    function tambahLink() {
+        const nama = document.getElementById("nama").value.trim();
+        const link = document.getElementById("link").value.trim();
+
+        if (!nama || !link) {
+            alert("Nama dan link harus diisi!");
+            return;
+        }
+
+        try {
+            const alamat = new URL(link);
+
+            if (alamat.protocol !== "https:" &&
+                alamat.protocol !== "http:") {
+                alert("Gunakan link HTTP atau HTTPS!");
+                return;
+            }
+
+            sosial.push({
+                nama: nama,
+                link: alamat.href
+            });
+
+            simpanData();
+
+            document.getElementById("nama").value = "";
+            document.getElementById("link").value = "";
+
+        } catch (error) {
+            alert("Masukkan tautan yang valid!");
+        }
+    }
+
+    // Menghapus link
+    function hapusLink(index) {
+        if (confirm("Yakin ingin menghapus link ini?")) {
+            sosial.splice(index, 1);
+            simpanData();
+        }
+    }
+
+    // Menyimpan data di browser
+    function simpanData() {
+        localStorage.setItem(
+            "daftarSosmed",
+            JSON.stringify(sosial)
+        );
+
+        tampilkanLink();
+    }
+
+    // Menjalankan website
+    tampilkanLink();
+</script>
+
+</body>
+</html>
